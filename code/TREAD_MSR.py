@@ -1051,7 +1051,7 @@ def run_all(args):
     dump_json(output/'family_feature_schemas.json',load_benchmarks.family_schemas)
     LOG.warning('Feature dimensions and project counts come from CSV files, not the manuscript table. '
                 'Compare dataset_inventory.csv with the paper before submission.')
-    dump_json(output/'run_manifest.json',{'method':'TREAD, not TRIAD','mode':args.mode,
+    dump_json(output/'run_manifest.json',{'method':'TREAD','mode':args.mode,
       'requested_full_research_protocol':args.mode=='full',
       'settings':asdict(settings),'input_hashes':hashes,'script_sha256':script_sha256,
       'versions':{'python':platform.python_version(),'numpy':np.__version__,
