@@ -4,7 +4,7 @@ from pathlib import Path
 import json, hashlib, argparse, sys
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
-parser.add_argument('--data-root',default=str(ROOT/'data/Full Dataset-MSR'))
+parser.add_argument('--data-root',default=str(ROOT/'Full Dataset-MSR'))
 args=parser.parse_args()
 base=Path(args.data_root)
 expected=json.loads((ROOT/'data/expected_input_sha256.json').read_text())
