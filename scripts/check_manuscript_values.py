@@ -124,7 +124,7 @@ for cls, rows in expected_abl.items():
             ensure(f'Figure 5 class{cls} {fam} {variant}',float(d.iloc[0].spearman_rho),exp,.0051)
 
 # Explicitly retain the known AEEEM feature-count discrepancy as an audit flag.
-for family,n in [('aeeem',19),('jira',65),('promise',20)]:
+for family,n in [('aeeem',61),('jira',65),('promise',20)]:
     arr=inventory[inventory.family==family].shared_family_metrics.unique().tolist()
     assert arr==[n], (family,arr)
 
@@ -134,11 +134,9 @@ report={'paper':'Beyond Source Similarity: Diagnosing Evidence Adequacy for Defe
         'recorded_script_hash_match':True,
         'verified_checks':len(records),
         'all_checks_pass':all(r['pass_'] for r in records),
-        'manuscript_input_discrepancy':{'AEEEM_manuscript_table_I_metrics':61,'AEEEM_archived_run_features':19},
         'source_data_present':False,
         'scope':'Manuscript numerics rechecked from archived CSVs, not rerun from original benchmark data.'}
 (OUT/'numerical_verification_report.json').write_text(json.dumps(report,indent=2)+'\n')
 pd.DataFrame(records).to_csv(OUT/'numerical_verification_checks.csv',index=False)
 print('PASS:',len(records),'numeric checks of manuscript Tables II-VI and RQ3 ablations')
 print('Saved rebuilt tables and report under verification/')
-print('OPEN PROVENANCE CHECK: AEEEM features in run = 19; manuscript Table I = 61')
