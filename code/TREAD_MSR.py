@@ -75,7 +75,7 @@ LOG = logging.getLogger('tread')
 
 
 
-BENCHMARKS = {'aeeem': {'label':'bugs'},
+BENCHMARKS = {'aeeem': {'label':'class'},
               'jira': {'label':'RealBug'},
               'promise': {'label':'bug'}}
 
