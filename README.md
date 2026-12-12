@@ -12,8 +12,7 @@
 * `results/`: RQ-wise experimental results and run metadata.
 * `figures/published/`: seven manuscript result panels.
 * `figures/framework/`: TREAD framework.
-* `docs/`: methodology, experimental provenance, and
-  artifact-to-manuscript mapping.
+* `docs/`: methodology, and experimental results.
 * `environment/`: software dependencies.
 * `scripts/`: numerical verification and figure regeneration.
 
