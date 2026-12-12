@@ -1,29 +1,53 @@
-TREAD — MSR TARGET-RELATIVE EVIDENCE DIAGNOSIS
-Output directory: <ORIGINAL_RUN_ROOT>/TREAD_MSR_FINAL_RESULTS
-Primary files:
-  target_diagnoses.csv             Class scores R0/R1 and U for each target
-  representation_profiles.csv      Per-component D, A, H, T, R scores
-  project_rq2_analysis.csv         Diagnostic-to-target-outcome data
-  diagnostic_associations.csv     RQ2 project-level correlations
-  ablation_associations.csv       RQ3 baseline/ablation correlations
-  oracle_affinity_comparison.csv   Retrospective class-conditioned oracle
-  fixed_source_summary.csv        Fixed historical pool, changing target
-  representation_project_validity.csv Component project concentration
-  external_diagnostic_associations.csv External baseline comparisons
-  model_variant_associations.csv   BIC, scaling, covariance alternatives
-  class_count_sensitivity.csv      >=10 target-class observation check
-  dataset_quality_audit.csv       Duplicate and conflicting metric vectors
-  sensitivity_results.csv         Parameter and seed sensitivity
-  integrity_report.json           Completion, missingness, failures
-  dataset_inventory.csv            Actual project counts/dimensions from CSVs
-  feature_alignment.csv           Exactly which numeric metrics are common
-  source_feature_preprocessing.csv Metric use per outer source-fitted run
-  excluded_columns.csv            Non-metric/invalid columns with reasons
-  family_feature_schemas.json     Used metric schema for each family
-  figures/                         Auto-generated figures (if available)
-  targets/                         Full per-project and per-module audit traces
+TREAD — Target-Relative Evidence Adequacy Diagnosis
 
-All labels used for outcome evaluation only after TREAD diagnosis.
-A successful script run does not establish empirical utility of TREAD.
-IMPORTANT: compare actual CSV metric counts and shared features to the manuscript table.
-SMOKE-mode results are NOT suitable for manuscript reporting.
+Experimental results
+
+RQ1: Source-evidence characteristics
+  target_diagnoses.csv                   Class scores R0, R1 and proximity exceedance U
+  representation_profiles.csv           Component-level D, A, H, T and R
+  gmm_selection.csv                      GMM selection and stability
+  representation_project_composition.csv Source-project composition of components
+  representation_project_validity.csv    Component-level project validity
+  controlled_construct_checks.csv        Controlled metric-space experiments
+  class_specific_proximity.csv           Class-specific proximity summaries
+
+RQ2: Association with target prediction difficulty
+  project_rq2_analysis.csv               Project-level diagnostics and prediction outcomes
+  diagnostic_associations.csv            Diagnostic and prediction-loss correlations
+  downstream_full_metrics.csv            Full-target prediction performance
+  downstream_subset_metrics.csv          Subset-level prediction performance
+  proximity_loss_comparison.csv          Loss inside and outside the proximity region
+  oracle_affinity_comparison.csv         Evaluation-only class-conditioned affinity
+  fixed_source_summary.csv               Fixed-source JIRA analysis
+  retrospective_prevalence_checks.csv    Source–target prevalence comparisons
+
+RQ3: Component contributions and sensitivity
+  ablation_associations.csv              Ablation correlations
+  ablation_diagnostics.csv               Component comparison scores
+  external_diagnostic_associations.csv   External diagnostic comparisons
+  model_variant_associations.csv         Associations under alternative model settings
+  sensitivity_results.csv                Parameter and initialization sensitivity
+  class_count_sensitivity.csv            Minimum class-support analysis
+  leave_one_target_influence.csv         Project-level influence analysis
+  retrospective_project_triage.csv       Exploratory project triage
+
+Dataset and run metadata
+  dataset_inventory.csv                  Project sizes, labels and metric counts
+  dataset_quality_audit.csv              Dataset quality checks
+  feature_alignment.csv                  Common numeric metrics within each family
+  source_feature_preprocessing.csv       Source-fitted preprocessing records
+  excluded_columns.csv                   Excluded columns and reasons
+  family_feature_schemas.json            Shared metric definitions for each family
+  run_manifest.json                      Recorded experimental configuration and checksums
+  integrity_report.json                  Execution-time integrity report
+
+Execution and verification
+
+See the root README.md for execution commands and the docs/ directory for
+methodology and manuscript-to-artifact mapping. The implementation generates
+additional per-target diagnostic and prediction files in the selected output
+directory. Published result panels are in figures/published/ at the repository root.
+
+Source defect labels are used during diagnosis. Target defect labels are used
+only for evaluation after the diagnostic profile has been finalized. Smoke mode
+is intended for execution testing only.
