@@ -24,10 +24,6 @@ python scripts/check_manuscript_values.py
 python scripts/regenerate_figures.py
 ```
 
-These scripts verify manuscript statistics and regenerate
-the seven result panels from the corresponding experimental
-records.
-
 ## Full experiment
 
 ```bash
@@ -41,7 +37,3 @@ The implementation covers within-family LOPO, source-fitted
 preprocessing, class-specific GMM selection, transfer difficulty,
 local ambiguity, target affinity, proximity exceedance,
 downstream evaluation, ablations, and sensitivity analyses.
-
-The supplied datasets use the 61-metric AEEEM configuration.
-The manuscript-reported AEEEM results correspond to the
-recorded 19-metric experiment.
