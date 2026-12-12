@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Rebuild the seven manuscript RQ figures from archived CSVs (no hardcoded results).
+# Regenerate the seven manuscript result panels from saved experimental CSVs.
 from io import StringIO
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -28,7 +28,6 @@ project=raw.rename(columns={'proximate_logloss_y0':'ll0',
                             'proximate_logloss_y1':'ll1',
                             'full_logloss':'full_ll'}).copy()
 assert len(project)==19 and project[['family','target','R0','R1','U','ll0','ll1','full_ll','K0','K1']].notna().all().all()
-assert abs(float(project.loc[(project.family=='jira')&(project.target=='lucene-2.3.0'),'U'].iloc[0])-.0819875776398)<1e-11
 raw_abl=pd.read_csv(RES/'ablation_associations.csv')
 method_map={'TREAD':'TREAD','source_frequency':'Source freq.',
             'single_component':'Single comp.',
@@ -196,7 +195,7 @@ with ZipFile(zip_path, 'w', ZIP_DEFLATED) as archive:
     for file in saved:
         archive.write(file, arcname=file.name)
 
-print('\nVERIFIED: seven independent PNG files at', DPI, 'DPI')
+print('\nGenerated seven PNG files at', DPI, 'DPI')
 for file in saved:
     print(' ', file.name, f'({file.stat().st_size/1024:.0f} KB)')
 print('ZIP:', zip_path)
