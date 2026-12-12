@@ -1,7 +1,6 @@
 {
-  "benchmark_reference": "Updated AEEEM 61-metric schema; dynamic JIRA/PROMISE schemas",
-  "data_root": "/home/dipender/projects/myproj/.venv/Full Dataset-MSR",
-  "dataset_configuration": "updated_aeeem_61_metrics",
+  "benchmark_reference": "AEEEM, JIRA, and PROMISE",
+  "data_root": "Full Dataset-MSR",
   "family_project_counts": {
     "aeeem": 5,
     "jira": 9,
@@ -33,10 +32,9 @@
     "promise/xalan-2.7": "0c0512c775db231aaf0c460e57e994ef977ed547ec4b0953f38e6abd6568e6eb",
     "promise/xerces-1.4": "1e1284418b6e3dac5a56c7379c7e7a54d53e9137c1474020a392462c07bf8c0b"
   },
-  "method": "TREAD, not TRIAD",
+  "method": "TREAD",
   "mode": "full",
   "requested_full_research_protocol": true,
-  "result_provenance": "New run with supplied input hashes; not the historical 19-metric experiment",
   "script_sha256": "e6ba0c0d8dfd199c495e7240e26cebefe07a09cbed5f59d3b83a8458c3c59c2c",
   "settings": {
     "alpha": 0.05,
