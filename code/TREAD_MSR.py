@@ -1,41 +1,17 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""TREAD MSR: ONE-FILE, ONE-CLICK research pipeline.
 
-USAGE FOR NORMAL RUN:
-  1. Keep this .py file next to "Full Dataset-MSR", containing project CSV
-     files within available AEEEM, JIRA, and PROMISE subfolders. The program
-     discovers the projects and usable metric columns from the files, rather
-     than enforcing workbook project counts or published feature dimensions.
-  2. Double-click this file (if Python is associated with .py files), OR run
-     `python TREAD_MSR_ONE_CLICK.py` from any working directory.
-  3. All RQ1/RQ2/RQ3 tables, diagnostics, prediction traces, and figures are
-     created automatically in TREAD_MSR_RESULTS/ next to this script.
 
-No additional PROJECT Python modules, configuration files, plotting scripts,
-unit-test scripts, CLI arguments, or requirements.txt are needed. Python 3.9+
-and the project CSV files remain necessary. Missing scientific Python packages
-are installed automatically with pip if internet/package access is available.
-
-The default is the FULL manuscript protocol. This will be slow on real data.
-The optional CLI `--mode smoke` is FOR FUNCTIONAL TESTS ONLY.
-
-TREAD DIAGNOSES, it does not modify/weight the classifier's training data.
-Unlabeled target metrics are used only in build_diagnosis(), with label data
-supplied only after diagnosis for independent downstream evaluation.
-"""
 from __future__ import annotations
 
-# ---------------------------- EDITABLE OPTIONS ------------------------------
-# For ordinary use leave these unchanged: just double-click this one .py file.
-FULL_DATASET_FOLDER = "Full Dataset-MSR"  # may be changed to absolute path
-RESULTS_FOLDER = "TREAD_MSR_FINAL_RESULTS"       # auto-created next to this file
+
+
+FULL_DATASET_FOLDER = "Full Dataset-MSR"
+RESULTS_FOLDER = "TREAD_MSR_FINAL_RESULTS"
 FULL_DOWNSTREAM_SEEDS = 10
 GENERATE_PUBLICATION_FIGURES = True
 RUN_BUILT_IN_TESTS = True
 INSTALL_MISSING_PACKAGES = True
 AUTO_RESUME_SAME_RUN = True
-# -----------------------------------------------------------------------------
+
 
 import importlib.util
 import os
@@ -97,8 +73,8 @@ from sklearn.model_selection import StratifiedKFold
 
 LOG = logging.getLogger('tread')
 
-# Only the defect-label definitions are fixed. ALL PROJECTS, COUNTS, AND
-# FEATURE DIMENSIONS are discovered from the real CSV files at runtime.
+
+
 BENCHMARKS = {'aeeem': {'label':'bugs'},
               'jira': {'label':'RealBug'},
               'promise': {'label':'bug'}}
@@ -124,14 +100,14 @@ class Settings:
     epsilon:float=1e-8
     probability_clip:float=1e-6
     downstream_seeds:int=10
-    # Analysis settings are fixed before observing target labels.
+
     lambda_grid:tuple=(0.,.25,.5,.75,1.)
     q_grid:tuple=(3,5,10)
     alpha_grid:tuple=(.01,.05,.10)
     gmm_sensitivity_seeds:tuple=(2028,2029,2030)
     bootstrap_replicates:int=2000
     mmd_sample_max:int=600
-    gmm_selection:str="stability"  # comparison mode bic_first is supplementary only
+    gmm_selection:str="stability"
     min_primary_class_n:int=10
 
 @dataclass
@@ -174,8 +150,8 @@ def fit_transformer(X):
     with warnings.catch_warnings():
         warnings.simplefilter('ignore',RuntimeWarning)
         median=np.nanmedian(np.where(np.isfinite(X),X,np.nan),axis=0)
-    # Features containing only missing source values have no estimable median.
-    # Exclude them from the source-fitted feature space; never consult target.
+
+
     nonempty=np.isfinite(median)
     if not np.all(nonempty):
         LOG.warning('Exclude %d all-missing source features before imputation',
@@ -235,9 +211,9 @@ def encode_labels(values):
     return (numeric.to_numpy(float)>0).astype(np.int8)
 
 
-# Names of known metadata/alternative outcomes, not predictive numeric metrics.
-# We never infer that an identifier or a secondary defect-label column is a
-# valid software metric merely because it contains numbers.
+
+
+
 META={'id','moduleid','filename','filepath','path','name','classname','file','class',
       'project','release','version','package','heubug','heubugcount','realbugcount',
       'bugcount','bugs','bug','realbug','label','defect','defects','isdefective',
@@ -336,9 +312,9 @@ def load_benchmarks(root, strict=None):
             LOG.warning('Skipping %s: within-family CPDP needs at least two CSV projects',family)
             del projects[family]
             continue
-        # Canonical metric names (not columns or positions) define the shared
-        # family schema. Report nonshared metrics; do not manufacture missing
-        # columns or silently mix incompatible input dimensions.
+
+
+
         by_project=[{canon(x):x for x in p.features} for p in ps]
         common=set(by_project[0])
         for fmap in by_project[1:]:common.intersection_update(fmap)
@@ -545,10 +521,10 @@ def source_ambiguity(X,y,epsilon):
         if len(idx)<2 or not len(neg): raise Inadmissible('insufficient source observations for same/opposite-class neighbors')
         knn=NearestNeighbors(n_neighbors=2,n_jobs=-1).fit(X[idx])
         dist,ind=knn.kneighbors(X[idx],n_neighbors=2)
-        # With duplicates, self may not be included in 2 returned neighbors.
-        # For each point, exclude its exact index explicitly, requesting extra tie
-        # neighbors when necessary. This is a deterministic fixed two-neighbor
-        # correction; if self absent the closest returned is already another row.
+
+
+
+
         local=[]
         for j in range(len(idx)):
             valid=dist[j,ind[j]!=j]
@@ -569,7 +545,7 @@ def reference_distances(Xs,Xt,q):
     src=np.empty(len(Xs),dtype=float)
     for i in range(len(Xs)):
         ds=sdist[i,sindex[i]!=i]
-        src[i]=float(ds[q-1]) # extra neighbor guarantees >=q after excluding self
+        src[i]=float(ds[q-1])
     tgt=model.kneighbors(Xt,n_neighbors=q)[0][:,q-1]
     return src,tgt
 
@@ -690,7 +666,7 @@ def build_diagnosis(view:SourceTarget,settings:Settings,seed=None):
         _,rr=risk_rows(sr,T,lam)
         sensitivity.append({'dimension':'lambda','q':settings.q,'alpha':settings.alpha,
             'lambda':lam,'gmm_seed':seed,'U':U,'R0':rr[0],'R1':rr[1],'N_c':int(covered.sum())})
-    # Run GMM-only seed sensitivity without refitting LOPO probes.
+
     for sseed in settings.gmm_sensitivity_seeds:
         try:
             sm,sg,srows,_=discover(Xs,view.ys,view.env,settings,sseed)
@@ -702,7 +678,7 @@ def build_diagnosis(view:SourceTarget,settings:Settings,seed=None):
                 'N_c':int(covered.sum()),'K0':sm[0].n_components,'K1':sm[1].n_components})
         except Inadmissible as exc:
             sensitivity.append({'dimension':'gmm_seed','gmm_seed':sseed,'status':f'unavailable: {exc}'})
-    # Source class-prior reference: diagnostic score for class y.
+
     source_prior=float(view.ys.mean())
     prior_ll={0:float(-np.log(np.clip(1-source_prior,settings.probability_clip,1))),
               1:float(-np.log(np.clip(source_prior,settings.probability_clip,1)))}
@@ -718,7 +694,7 @@ def make_downstream(name,seed,settings):
     if name=='GBT':
         return GradientBoostingClassifier(n_estimators=200,learning_rate=.05,
                       max_depth=3,random_state=seed)
-    return make_probe(name,seed,settings)   # LR and RF from same prespecified families
+    return make_probe(name,seed,settings)
 
 
 def binary_loss(y,p,clip):
@@ -743,9 +719,9 @@ def evaluate_target(view,truth,diagnosis,settings,seed_count):
     outer_rows=[]; subsets=[]; predictions=[]
     for name in ('GBT','LR','RF'):
         for nseed in range(seed_count):
-            seed=settings.seed+nseed  # prespecified seeds 2027--2036 (learner names distinguish runs)
+            seed=settings.seed+nseed
             model=make_downstream(name,seed,settings)
-            # FULL outer source preprocessing is fixed BEFORE target is used.
+
             model.fit(diagnosis['Xs'],view.ys)
             prob=np.clip(model.predict_proba(diagnosis['Xt'])[:,list(model.classes_).index(1)],
                          settings.probability_clip,1-settings.probability_clip)
@@ -761,7 +737,7 @@ def evaluate_target(view,truth,diagnosis,settings,seed_count):
                     subsets.append({'learner':name,'seed':seed,'class':cls,'subset':selection,
                        'n':int(chosen.sum()),'low_support':int(0<chosen.sum()<settings.min_primary_class_n), 'trueclass_logloss':float(loss[chosen].mean()) if chosen.any() else np.nan,
                        'class_success':float(np.mean((prob[chosen]>=.5)==y[chosen])) if chosen.any() else np.nan})
-            # Per-target aggregate losses for the exceedance comparison, with no class conditioning.
+
             for selection,mask in [('proximate',covered),('exceedance',~covered)]:
                 subsets.append({'learner':name,'seed':seed,'class':-1,'subset':selection,
                      'n':int(mask.sum()),'trueclass_logloss':float(loss[mask].mean()) if mask.any() else np.nan,
@@ -777,7 +753,7 @@ def evaluate_target(view,truth,diagnosis,settings,seed_count):
 def controlled_cases(settings):
     """Deterministic construct tests; do NOT treat synthetic scores as real-world evidence."""
     rng=np.random.default_rng(59019)
-    # Two dense source clouds, with low within-cloud nearest-neighbor distances.
+
     xs=np.vstack((rng.normal(loc=-6,scale=.35,size=(160,2)),
                   rng.normal(loc=6,scale=.35,size=(160,2))))
     near=rng.normal(loc=-6,scale=.35,size=(90,2))
@@ -828,12 +804,12 @@ def save_target(folder,view,diag,outer,subsets,predictions):
              ('comparators.csv',diag['comparisons']),('sensitivity.csv',diag['sensitivity']),
              ('full_metrics.csv',outer),('subset_metrics.csv',subsets),('module_predictions.csv',predictions)]:
         write_frame(folder/fname,[{**ids,**r} for r in rows])
-    # Independently audit exactly how target proximity is calculated.
+
     write_frame(folder/'proximity.csv',[{**ids,'target_row':j,'qnn_distance':float(d),
         'threshold':diag['threshold'],'c_j':int(diag['covered'][j])}
         for j,d in enumerate(diag['target_distance'])])
-    # Complete source-only feature-selection audit, including imputation and
-    # removal of constants after source pooling; target labels are never read.
+
+
     trans=diag['transformation']
     source_feature_rows=[]
     position=0
@@ -846,7 +822,7 @@ def save_target(folder,view,diag,outer,subsets,predictions):
            'source_iqr_divisor':float(trans.scale[position]) if retained else np.nan})
         if retained:position+=1
     write_frame(folder/'source_feature_preprocessing.csv',source_feature_rows)
-    # Completion marker written last: resume cannot confuse partial output with a complete run.
+
     dump_json(folder/'diagnosis.json',finished)
 
 
@@ -895,7 +871,7 @@ def project_correlations(dataset, score_cols,outcome,settings,kind):
 
 def analysis_pipeline(output,settings):
     output=Path(output)
-    diag=read_completed(output,'diagnosis.csv') # intentionally unused: main status is JSON
+    diag=read_completed(output,'diagnosis.csv')
     summary=[]
     for file in sorted(output.glob('targets/*/*/diagnosis.json')):
         summary.append(json.loads(file.read_text()))
@@ -916,7 +892,7 @@ def analysis_pipeline(output,settings):
         LOG.warning('No target outcome metrics to analyze')
         return
     a=a[a['learner']=='GBT'].copy()
-    # Each target is ONE observation; independent learner seeds are averaged.
+
     primary=a.groupby(['family','target','class','subset'],as_index=False)[['trueclass_logloss','n']].mean()
     primary.to_csv(output/'primary_outcomes.csv',index=False)
     diag_valid=summary_df[summary_df.status=='ok'].copy()
@@ -935,7 +911,7 @@ def analysis_pipeline(output,settings):
         correlations+=project_correlations(frame,[f'R{cls}','U','mmd',f'prior_ll_y{cls}'],
                       f'proximate_logloss_y{cls}',settings,'RQ2')
     correlations+=project_correlations(frame,['U','R0','R1','mmd'],'full_logloss',settings,'RQ2_secondary')
-    # Under the exact outcome correspondence, investigate source-proximity exceedance.
+
     gap=primary[(primary['class']==-1)&primary.subset.isin(['proximate','exceedance'])]
     gapw=gap.pivot(index=['family','target'],columns='subset',values='trueclass_logloss').reset_index()
     if {'proximate','exceedance'}.issubset(gapw):
@@ -943,7 +919,7 @@ def analysis_pipeline(output,settings):
         gapw=gapw.merge(diag_valid[['family','target','U']],on=['family','target'],how='left')
         gapw.to_csv(output/'proximity_loss_comparison.csv',index=False)
         correlations+=project_correlations(gapw,['U'],'exceedance_minus_proximate',settings,'RQ2_support')
-    # All ablation diagnostics paired to the same target and SAME observed outcome.
+
     if not cmp.empty:
         for cls in (0,1):
             cp=cmp[cmp['class']==cls]
@@ -954,9 +930,9 @@ def analysis_pipeline(output,settings):
             ablation+=project_correlations(valid,av,f'proximate_logloss_y{cls}',settings,f'RQ3_y{cls}')
         pd.DataFrame(ablation).to_csv(output/'ablation_associations.csv',index=False)
     pd.DataFrame(correlations).to_csv(output/'diagnostic_associations.csv',index=False)
-    # One simple OUTCOME ANALYSIS ONLY (not used in TREAD construction):
-    # Is R_y informative in project-held-out regularized regression beyond
-    # source-prior log loss and MMD? Report descriptive MAE and n.
+
+
+
     rows=[]
     for cls in (0,1):
         outcome=f'proximate_logloss_y{cls}'
@@ -977,7 +953,7 @@ def analysis_pipeline(output,settings):
             rows.append({'class':cls,'feature_set':label,'n':len(y),'loo_mae':float(np.mean(errors)),
                          'median_absolute_error':float(np.median(errors))})
     pd.DataFrame(rows,columns=['class','feature_set','n','loo_mae','median_absolute_error']).to_csv(output/'exploratory_incremental_prediction.csv',index=False)
-    # Project/family counts and failure availability are part of scientific reporting.
+
     dump_json(output/'analysis_manifest.json',{'project_count':len(summary),'analyzable_targets':int(len(diag_valid)),
        'units':'Target-project. Seeds averaged BEFORE comparisons',
        'interval_interpretation':'Descriptive; dependent source pools violate independent-run assumptions',
@@ -1032,7 +1008,7 @@ def verify_run_integrity(output,projects,settings,mode):
                 except Exception as exc:
                     problems.append(f'output_read_or_validation_error:{exc}')
             elif status_value=='unavailable':
-                pass # Methodology prescribes reporting, not imputing a score.
+                pass
             else:
                 problems.append('target_output_missing')
             cases.append({'family':family,'target':p.name,'status':status_value,
@@ -1050,7 +1026,7 @@ def verify_run_integrity(output,projects,settings,mode):
 def run_all(args):
     settings=Settings(downstream_seeds=(1 if args.mode=='smoke' else args.seeds))
     if args.mode=='smoke':
-        # Non-publication TEST ONLY. Full mode always preserves manuscript settings.
+
         settings=replace(settings,k_max=2,gmm_n_init=1,rf_trees=10,
                          gmm_sensitivity_seeds=(),q_grid=(5,),alpha_grid=(.05,),
                          lambda_grid=(.5,),mmd_sample_max=100,bootstrap_replicates=100)
@@ -1097,7 +1073,7 @@ def run_all(args):
             view=make_view(family,ps,index)
             try:
                 diagnosis=build_diagnosis(view,settings)
-                # The next call is FIRST point where target labels are provided.
+
                 outer,subsets,pred=evaluate_target(view,p.y,diagnosis,settings,settings.downstream_seeds)
                 save_target(folder,view,diagnosis,outer,subsets,pred)
                 LOG.info('Completed %s/%s: R0=%s R1=%s U=%.3f',family,p.name,
@@ -1107,9 +1083,9 @@ def run_all(args):
                 dump_json(done,{'family':family,'target':p.name,'status':'unavailable','reason':str(e),
                                  'n_sources':len(view.ys),'n_target':len(p.y)})
                 LOG.warning('Diagnosis unavailable: %s/%s: %s',family,p.name,e)
-                # A missing diagnostic does not imply that downstream CPDP
-                # evaluation must disappear. Predict the complete target with
-                # independently trained learners whenever feasible.
+
+
+
                 try:
                     evaluate_when_unavailable(folder,view,p.y,settings)
                 except Exception as downstream_error:
@@ -1131,7 +1107,7 @@ def run_all(args):
 
 
 
-# -------------------------- SELF CONTAINED PLOTTING --------------------------
+
 def _save_chart(fig, base):
     import matplotlib.pyplot as plt
     fig.tight_layout()
@@ -1233,7 +1209,7 @@ def generate_figures(output):
     return figures
 
 
-# ------------------------- BUILT-IN INTEGRITY TESTS -------------------------
+
 def basic_self_tests():
     """Fast mathematical tests, not substitutes for actual benchmark runs."""
     s = np.array([[1., 4., 1.], [2., 5., 1.],
@@ -1260,7 +1236,7 @@ def basic_self_tests():
     LOG.info('Built-in mathematical/leakage smoke checks passed')
 
 
-# --------------------------- ONE-CLICK LAUNCHER -----------------------------
+
 def _script_folder():
     return Path(__file__).resolve().parent
 
@@ -1276,7 +1252,7 @@ def locate_datasets(configured):
         if item.is_dir() and any(p.is_dir() and canon(p.name) in BENCHMARKS
                                  for p in item.iterdir()):
             return item.resolve()
-    # GUI directory picker makes a double-click recoverable if folder is elsewhere.
+
     if sys.stdin.isatty() or (sys.platform.startswith('win')):
         try:
             import tkinter as tk
@@ -1355,7 +1331,7 @@ def single_click_main():
             LOG.exception('Optional figure rendering failed; validated numerical results remain intact')
             dump_json(output/'figure_generation_error.json',
                       {'error':traceback.format_exc()})
-    # A compact landing document within the generated results (not a prerequisite).
+
     overview = [
         'TREAD — MSR TARGET-RELATIVE EVIDENCE DIAGNOSIS',
         f'Output directory: {output}',
@@ -1393,9 +1369,9 @@ def single_click_main():
 
 
 
-# ====================== MANUSCRIPT VALIDATION EXTENSIONS ======================
-# Additional analyses below NEVER change the primary TREAD equations above.
-# All target-label-based controls run after evaluate_target has completed.
+
+
+
 
 _base_load_benchmarks = load_benchmarks
 _base_build_diagnosis = build_diagnosis
@@ -1420,7 +1396,7 @@ def load_benchmarks(root, strict=None):
                 'conflicting_label_feature_rows': int(conflict.sum()),
                 'source_metric_missing_cells': int(np.isnan(p.X).sum())})
     load_benchmarks.quality_audit = pd.DataFrame(audits)
-    # Original loader attaches feature reports to the currently bound function.
+
     return families, inventory
 
 
@@ -1506,7 +1482,7 @@ def project_similarity_baseline(view, diag):
 
 
 def domain_separability(Xs,Xt,seed,max_each=1000):
-    # Target's DOMAIN identity is unlabeled target information, not defect labels.
+
     rng=np.random.default_rng(seed)
     i=rng.choice(len(Xs),min(max_each,len(Xs)),replace=False)
     j=rng.choice(len(Xt),min(max_each,len(Xt)),replace=False)
@@ -1701,7 +1677,7 @@ def save_target(folder,view,diag,outer,subsets,predictions):
        ('model_variant_sensitivity.csv',diag['model_variant_sensitivity']),
        ('predictive_uncertainty.csv',prediction_entropy(predictions,Settings()))):
         write_frame(folder/name,[{**ids,**r} for r in records])
-    # Target truth is exposed ONLY by the already completed downstream predictions.
+
     if predictions:
         exemplar={int(r['target_row']):int(r['true_label']) for r in predictions if r['learner']=='GBT'}
         if len(exemplar)!=len(view.Xt_raw):raise AssertionError('Missing target labels in posthoc evaluation')
@@ -1760,7 +1736,7 @@ def extra_research_analysis(output,settings):
                     rows.append({'class':cls,'family':family,'score':score,'policy':valid_policy,
                         'n_targets':len(values),'spearman_rho':rho})
     write_frame(output/'oracle_affinity_associations.csv',rows)
-    # Test whether any single target substantially changes the family association.
+
     merged=pd.read_csv(output/'project_rq2_analysis.csv') if (output/'project_rq2_analysis.csv').exists() else pd.DataFrame()
     influence=[]
     if not merged.empty:
@@ -1773,7 +1749,7 @@ def extra_research_analysis(output,settings):
                     influence.append({'family':family,'class':cls,'excluded_target':excluded,
                         'remaining_targets':len(sub),'spearman_rho':rho})
         write_frame(output/'leave_one_target_influence.csv',influence)
-        # Family-centered exploratory association controls between-family shifts.
+
         centered=merged.copy()
         for cls in (0,1):
             sc=f'R{cls}'; loss=f'proximate_logloss_y{cls}'
@@ -1788,7 +1764,7 @@ def extra_research_analysis(output,settings):
             center_assoc.append({'class':cls,'n_targets':len(sub),'family_centered_spearman':rho,
                  'interpretation':'descriptive within-family centered association; shared source projects'})
         write_frame(output/'family_centered_associations.csv',center_assoc)
-        # Retrospective ranking utility; not an operational failure-probability threshold.
+
         triage=[]
         for cls in (0,1):
             score=f'R{cls}'; loss=f'proximate_logloss_y{cls}'
@@ -1804,7 +1780,7 @@ def extra_research_analysis(output,settings):
                         'top_fraction_requested':.30,'top_n':top_n,'top_n_overlap':len(predicted&observed),
                         'top_n_precision':len(predicted&observed)/top_n})
         write_frame(output/'retrospective_project_triage.csv',triage)
-    # Class-specific outcome denominators and ten-module support sensitivity.
+
     if not merged.empty:
         observed=pd.read_csv(outcome)
         support_rows=[]
@@ -1840,7 +1816,7 @@ def extra_research_analysis(output,settings):
         external+=project_correlations(joined,['domain_separability','mean_predictive_entropy','mmd','U'],
                 'full_logloss',settings,'External_full')
         write_frame(output/'external_diagnostic_associations.csv',external)
-    # Label changes are posthoc and cannot alter label-free TREAD scores.
+
     negative=[]
     for f in sorted(output.glob('targets/*/*/module_predictions.csv')):
         df=pd.read_csv(f)
@@ -1858,7 +1834,7 @@ def extra_research_analysis(output,settings):
             'diagnosis_recomputed':0,'interpretation':'posthoc outcome intervention; original diagnosis fixed'})
     write_frame(output/'evaluation_only_label_negative_control.csv',negative)
 
-    # Prevalence-shift control uses target truth ONLY post hoc.
+
     counts=[]
     prediction_files=output.glob('targets/*/*/module_predictions.csv')
     for file in sorted(prediction_files):
@@ -1896,7 +1872,7 @@ def run_fixed_source(output,projects,settings,mode):
         view=make_view('jira',all_ps,len(all_ps)-1)
         try:
             diagnosis=build_diagnosis(view,settings)
-            # Identical source records, preprocessing, GMMs, and hardness across targets.
+
             outer,sub,pred=evaluate_target(view,target.y,diagnosis,settings,settings.downstream_seeds)
             folder=Path(output)/'fixed_source'/'targets'/target.name
             save_target(folder,view,diagnosis,outer,sub,pred)
@@ -1913,7 +1889,7 @@ def run_fixed_source(output,projects,settings,mode):
         except Inadmissible as exc:
             rows.append({'family':'jira','target':target.name,'status':'unavailable','reason':str(exc)})
     write_frame(Path(output)/'fixed_source_summary.csv',rows)
-    # Audit equality of class hardness and source metric configuration in fixed-source analysis.
+
     profiles=[]
     for folder in (Path(output)/'fixed_source'/'targets').glob('*'):
         f=folder/'groups.csv'
@@ -1966,7 +1942,7 @@ def evaluate_when_unavailable(folder,view,target_labels,settings):
         covered,_,_=proximity(dr,dt,settings.alpha)
         distances=dt
     except Inadmissible:
-        # No invented proximity result: all-target predictions still remain valid.
+
         pass
     surrogate={'Xs':xs,'Xt':xt,'covered':covered,'target_distance':distances}
     outer,subsets,predictions=evaluate_target(view,target_labels,surrogate,settings,settings.downstream_seeds)
@@ -1976,14 +1952,14 @@ def evaluate_when_unavailable(folder,view,target_labels,settings):
         write_frame(folder/name,[{**ids,**r} for r in rows])
 
 
-# ====================== END VALIDATION EXTENSIONS =======================
+
 
 
 if __name__ == '__main__':
     try:
         single_click_main()
     except BaseException:
-        # A double-click run should never hide failure from the researcher.
+
         import traceback as _traceback
         _traceback.print_exc()
         print('\nTREAD DID NOT COMPLETE. Read execution.log and any fatal_error.json files.',
