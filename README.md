@@ -8,7 +8,7 @@
 
 * `Full Dataset-MSR/`: 19 projects from AEEEM (61 metrics),
   JIRA (65 metrics), and PROMISE (20 metrics).
-* `code/`: TREAD one-click implementation.
+* `code/`: TREAD implementation.
 * `results/`: RQ-wise experimental results and run metadata.
 * `figures/published/`: seven manuscript result panels.
 * `figures/framework/`: TREAD framework.
@@ -27,7 +27,7 @@ python scripts/regenerate_figures.py
 ## Full experiment
 
 ```bash
-python code/TREAD_MSR_FINAL_ONE_CLICK.py \
+python code/TREAD_MSR.py \
   --data-root "Full Dataset-MSR" \
   --output rerun_results \
   --mode full --seeds 10
