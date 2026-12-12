@@ -12,7 +12,8 @@
 * `results/`: RQ-wise experimental results and run metadata.
 * `figures/published/`: seven manuscript result panels.
 * `figures/framework/`: TREAD framework.
-* `docs/`: methodology, and experimental results.
+* `docs/`: methodology, experimental provenance, and
+  artifact-to-manuscript mapping.
 * `environment/`: software dependencies.
 * `scripts/`: numerical verification and figure regeneration.
 
@@ -23,6 +24,9 @@ python -m pip install -r environment/requirements-recorded.txt
 python scripts/check_manuscript_values.py
 python scripts/regenerate_figures.py
 ```
+
+Manuscript statistics and figures are verified against their
+corresponding experimental records in `results/`.
 
 ## Full experiment
 
