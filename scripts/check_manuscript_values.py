@@ -18,7 +18,7 @@ def ensure(label, observed, expected, tol=.00051):
 
 def csv(name): return pd.read_csv(RES/name)
 
-original_code=ROOT/'code/TREAD_MSR_FINAL_ONE_CLICK.py'
+original_code = ROOT/'code/TREAD_MSR.py'
 m=json.loads((RES/'run_manifest.json').read_text())
 observed_sha=hashlib.sha256(original_code.read_bytes()).hexdigest()
 assert observed_sha==m['script_sha256'], 'Source code hash differs from manifest'
