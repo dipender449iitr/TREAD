@@ -1,10 +1,3 @@
-# ============================================================
-# TREAD MSR | ONE-CELL GOOGLE COLAB FIGURE REPRODUCTION
-# Paste ALL of this Python code into ONE Google Colab cell and Run.
-# No CSV upload, Drive mount, experiment rerun, or extra cell needed.
-# Produces SEVEN separate, high-resolution PNG subfigures.
-# ============================================================
-
 from io import StringIO
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -15,14 +8,11 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 
 DPI = 450
-DOWNLOAD_ZIP = True          # One download containing seven SEPARATE PNGs.
-SHOW_FIGURES = True          # Show each subfigure as it is created.
+DOWNLOAD_ZIP = True         
+SHOW_FIGURES = True        
 OUT = Path('TREAD_MSR_Individual_PNGs')
 OUT.mkdir(parents=True, exist_ok=True)
 
-# This is the completed run's PROJECT-LEVEL table, embedded in the code.
-# ll0/ll1 = mean true-class loss on source-proximate modules;
-# full_ll = mean log loss across all target modules.
 DATA = '''family,target,K0,K1,U,R0,R1,full_ll,ll0,ll1
 aeeem,equinox,4,5,0.0895061728395,0.200031449747,0.650936511958,0.840856790038,0.0672382440224,2.19779973299
 aeeem,jdt,2,5,0.368104312939,0.25047605276,0.678671514901,0.517574111549,0.242699313747,1.50206893954
