@@ -246,7 +246,7 @@ def _metric_column(col, values):
 def load_benchmarks(root, strict=None):
     """Discover projects and usable metric schemas from the supplied CSVs.
 
-    The workbook's metric counts are descriptive, not data-loading constraints.
+    Metric schemas are determined from the supplied project CSV files.
     Reconcile exact canonical column names WITHIN each family so every
     source/target combination uses a single consistent feature space.
     A comprehensive feature alignment report is exposed on the function.
@@ -304,7 +304,8 @@ def load_benchmarks(root, strict=None):
                  'numeric_metrics_in_file':len(keys),'raw_columns':len(df.columns),
                  'excluded_columns':len(df.columns)-len(keys)-1,
                  'missing_numeric_cells':int(np.isnan(X).sum()),
-                 'delimiter':repr(delimiter),'sha256':digest,'file':str(path)})
+                 'delimiter':repr(delimiter),'sha256':digest,
+                 'file':path.relative_to(root).as_posix()})
             LOG.info('Accepted %s/%s: %d rows; %d numeric metric columns; %.2f%% defective',
                      family,name,len(df),len(keys),100*y.mean())
         ps=projects[family]
@@ -1049,16 +1050,15 @@ def run_all(args):
     load_benchmarks.feature_alignment.to_csv(output/'feature_alignment.csv',index=False)
     load_benchmarks.excluded_columns.to_csv(output/'excluded_columns.csv',index=False)
     dump_json(output/'family_feature_schemas.json',load_benchmarks.family_schemas)
-    LOG.warning('Feature dimensions and project counts come from CSV files, not the manuscript table. '
-                'Compare dataset_inventory.csv with the paper before submission.')
+    LOG.info('Dataset dimensions and project counts are recorded in dataset_inventory.csv.')
     dump_json(output/'run_manifest.json',{'method':'TREAD','mode':args.mode,
       'requested_full_research_protocol':args.mode=='full',
       'settings':asdict(settings),'input_hashes':hashes,'script_sha256':script_sha256,
       'versions':{'python':platform.python_version(),'numpy':np.__version__,
       'pandas':pd.__version__,'scipy':scipy.__version__,'sklearn':SKLEARN_VERSION},
       'target_label_policy':'Only passed to evaluate_target after build_diagnosis finishes',
-      'benchmark_reference':'Project CSV headers and observed labels; no fixed workbook counts',
-      'data_root':str(Path(args.data_root).resolve())})
+      'benchmark_reference':'Project CSV headers and observed labels''benchmark_reference':'AEEEM, JIRA, and PROMISE',,
+      'data_root':Path(args.data_root).name})
     controlled_cases(settings).to_csv(output/'controlled_construct_checks.csv',index=False)
     total=0
     for family,ps in projects.items():
@@ -1358,10 +1358,7 @@ def single_click_main():
         '  figures/                         Auto-generated figures (if available)',
         '  targets/                         Full per-project and per-module audit traces',
         '',
-        'All labels used for outcome evaluation only after TREAD diagnosis.',
-        'A successful script run does not establish empirical utility of TREAD.',
-        'IMPORTANT: compare actual CSV metric counts and shared features to the manuscript table.',
-        'SMOKE-mode results are NOT suitable for manuscript reporting.',
+        'Target labels are used only for evaluation after TREAD diagnosis.',
     ]
     (output/'START_HERE.txt').write_text('\n'.join(overview)+'\n',encoding='utf-8')
     LOG.info('ALL DONE. Results are in: %s', output)
