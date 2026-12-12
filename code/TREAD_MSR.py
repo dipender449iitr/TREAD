@@ -1057,7 +1057,7 @@ def run_all(args):
       'versions':{'python':platform.python_version(),'numpy':np.__version__,
       'pandas':pd.__version__,'scipy':scipy.__version__,'sklearn':SKLEARN_VERSION},
       'target_label_policy':'Only passed to evaluate_target after build_diagnosis finishes',
-      'benchmark_reference':'Project CSV headers and observed labels''benchmark_reference':'AEEEM, JIRA, and PROMISE',,
+      'benchmark_reference':'AEEEM, JIRA, and PROMISE',
       'data_root':Path(args.data_root).name})
     controlled_cases(settings).to_csv(output/'controlled_construct_checks.csv',index=False)
     total=0
