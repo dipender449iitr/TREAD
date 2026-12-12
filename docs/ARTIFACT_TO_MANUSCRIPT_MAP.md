@@ -30,7 +30,3 @@ Every target additionally has detailed files under `targets/<family>/<target>/`.
 | Supplementary proximity references | `class_specific_proximity.csv`, `representation_project_associations.csv`, `family_centered_associations.csv` |
 | Family-level source variation | `representation_project_validity.csv`, `representation_project_composition.csv` |
 | Per-target diagnostic and prediction traces | `targets/*/*/diagnosis.json`, `targets/*/*/full_metrics.csv`, `targets/*/*/module_predictions.csv` |
-
-**Scope:** This mapping identifies archived evidence. It does not claim every
-supplementary result was rerun here, and it does not resolve the AEEEM feature
-provenance concerns recorded in `docs/DATA_PROVENANCE_AND_OPEN_ISSUES.md`.
