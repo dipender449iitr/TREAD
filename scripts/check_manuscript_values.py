@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Recalculate numeric MSR manuscript Tables II--VI from archived output CSVs.
-
-Separate archived experiment outputs from this independent, non-model-fitting
-reanalysis. This does not run GMMs or downstream learners or check input CSVs.
-"""
 from pathlib import Path
 import hashlib, json
 import numpy as np
@@ -123,12 +118,10 @@ for cls, rows in expected_abl.items():
             assert len(d)==1
             ensure(f'Figure 5 class{cls} {fam} {variant}',float(d.iloc[0].spearman_rho),exp,.0051)
 
-# Explicitly retain the known AEEEM feature-count discrepancy as an audit flag.
 for family,n in [('aeeem',61),('jira',65),('promise',20)]:
     arr=inventory[inventory.family==family].shared_family_metrics.unique().tolist()
     assert arr==[n], (family,arr)
 
-# Some supplementary checks have target-level outputs but are not rerun here.
 report={'paper':'Beyond Source Similarity: Diagnosing Evidence Adequacy for Defect Prediction',
         'full_recorded_targets':19,
         'recorded_script_hash_match':True,
